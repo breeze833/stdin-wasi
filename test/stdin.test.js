@@ -188,3 +188,51 @@ test('Multi-threaded Interactive Stdin: Partial Reads and Scatter-Gather', async
     await worker.terminate();
   }
 });
+
+test('Host Memory Adapters: memU8/memView (wasi-host), getMemory, and memory', () => {
+  // 1. wasi-host style adapter: memU8() + memView() without memU32() or memory
+  {
+    const buf = new ArrayBuffer(4096);
+    const u8 = new Uint8Array(buf);
+    const view = new DataView(buf);
+    const wasiHostAdapter = {
+      memU8: () => u8,
+      memView: () => view,
+    };
+    const reader = createStdinReader({ stdinBytes: 'wasi-host\n' });
+    view.setUint32(0, 256, true);
+    view.setUint32(4, 16, true);
+    const ret = reader(0, 1, 128, wasiHostAdapter);
+    assert.equal(ret, ESUCCESS);
+    assert.equal(view.getUint32(128, true), 10);
+    assert.equal(new TextDecoder().decode(u8.subarray(256, 266)), 'wasi-host\n');
+  }
+
+  // 2. getMemory() host adapter without memU8()
+  {
+    const wasmMem = new WebAssembly.Memory({ initial: 1 });
+    const view = new DataView(wasmMem.buffer);
+    const u8 = new Uint8Array(wasmMem.buffer);
+    const reader = createStdinReader({ stdinBytes: 'getMemory' });
+    view.setUint32(0, 512, true);
+    view.setUint32(4, 16, true);
+    const ret = reader(0, 1, 128, { getMemory: () => wasmMem });
+    assert.equal(ret, ESUCCESS);
+    assert.equal(view.getUint32(128, true), 9);
+    assert.equal(new TextDecoder().decode(u8.subarray(512, 521)), 'getMemory');
+  }
+
+  // 3. legacy host.memory adapter
+  {
+    const buf = new ArrayBuffer(4096);
+    const view = new DataView(buf);
+    const u8 = new Uint8Array(buf);
+    const reader = createStdinReader({ stdinBytes: 'legacy' });
+    view.setUint32(0, 512, true);
+    view.setUint32(4, 16, true);
+    const ret = reader(0, 1, 128, { memory: buf });
+    assert.equal(ret, ESUCCESS);
+    assert.equal(view.getUint32(128, true), 6);
+    assert.equal(new TextDecoder().decode(u8.subarray(512, 518)), 'legacy');
+  }
+});

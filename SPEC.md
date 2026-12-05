@@ -162,9 +162,9 @@ Factory function creating a synchronous `fd_read` standard input handler for WAS
   - `options.sharedBuffer`: `SharedArrayBuffer` provided by the host.
   - `options.stdinBytes`: Optional preloaded `Uint8Array` or `ArrayBuffer` for non-interactive execution.
   - `options.notifyHost`: Callback to post non-blocking message to host when blocking (e.g. `self.postMessage({ type: 'stdin_request' })`).
-  - `options.getMemory`: Function returning the WebAssembly linear memory `WebAssembly.Memory`.
+  - `options.getMemory`: Optional function or `WebAssembly.Memory` returning the WebAssembly linear memory. When omitted, memory is resolved from the `host` argument passed to `readStdin` (`host.memU8()` with optional `host.memView()`, `host.getMemory`, or `host.memory`).
 - **Returns**:
-  - `readStdin(iovs: number, iovs_len: number, nread_out: number): number`:
+  - `readStdin(iovs: number, iovs_len: number, nread_out: number, host?: object): number`:
     Standard WASI Preview 1 compliant reader function returning `ESUCCESS` (0) or error errno.
 
 ---

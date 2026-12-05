@@ -63,7 +63,7 @@ The first 16 bytes (4 x 32-bit words) of the `SharedArrayBuffer` define the cont
 ### Install via GitHub Releases Tarball
 
 ```bash
-npm install https://github.com/breeze833/stdin-wasi/releases/download/latest/stdin-wasi-0.1.0.tgz
+npm install https://github.com/breeze833/stdin-wasi/releases/download/latest/stdin-wasi-0.1.2.tgz
 ```
 
 Or add directly to `package.json`:
@@ -71,7 +71,7 @@ Or add directly to `package.json`:
 ```json
 {
   "dependencies": {
-    "stdin-wasi": "https://github.com/breeze833/stdin-wasi/releases/download/latest/stdin-wasi-0.1.0.tgz"
+    "stdin-wasi": "https://github.com/breeze833/stdin-wasi/releases/download/latest/stdin-wasi-0.1.2.tgz"
   }
 }
 ```

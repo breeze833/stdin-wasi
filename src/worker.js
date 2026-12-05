@@ -25,14 +25,16 @@ function getMemoryViews(memorySource, host) {
     mem = mem();
   }
   if (!mem && host) {
-    if (typeof host.memU8 === 'function' && typeof host.memU32 === 'function') {
+    if (typeof host.memU8 === 'function') {
       const u8 = host.memU8();
-      return {
-        u8,
-        view: new DataView(u8.buffer, u8.byteOffset, u8.byteLength),
-      };
+      const view = typeof host.memView === 'function'
+        ? host.memView()
+        : new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      return { u8, view };
     }
-    if (host.memory) {
+    if (host.getMemory) {
+      mem = typeof host.getMemory === 'function' ? host.getMemory() : host.getMemory;
+    } else if (host.memory) {
       mem = typeof host.memory === 'function' ? host.memory() : host.memory;
     }
   }
@@ -126,7 +128,7 @@ export function createStdinReader(options = {}) {
   }
 
   function readStdin(iovs, iovs_len, nread_out, host) {
-    const memorySource = options.getMemory || (host && host.memory) || null;
+    const memorySource = options.getMemory || null;
     const { u8, view } = getMemoryViews(memorySource, host);
 
     // 1. Preloaded non-interactive stdin mode

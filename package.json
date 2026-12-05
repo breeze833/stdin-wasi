@@ -1,6 +1,6 @@
 {
   "name": "stdin-wasi",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Zero-dependency synchronous standard input (stdin) coordinator and ring buffer protocol for WebAssembly (WASI Preview 1)",
   "type": "module",
   "main": "./src/index.js",
